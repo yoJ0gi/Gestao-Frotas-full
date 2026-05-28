@@ -1,0 +1,67 @@
+========================================================================
+RELATÓRIO DE MUDANÇAS - INTEGRAÇÃO GESTÃO DE FROTA
+========================================================================
+
+Este documento resume todas as alterações efetuadas nos arquivos do Frontend 
+e do Backend para a reestruturação e integração do projeto.
+
+------------------------------------------------------------------------
+1. MUDANÇAS E REORGANIZAÇÃO NA RAIZ DO PROJETO
+------------------------------------------------------------------------
+* Criada a pasta [public/] para onde foram movidos todos os arquivos estáticos 
+  do frontend, limpando a raiz do projeto.
+* Arquivos deletados (legados do Express/PostgreSQL antigo):
+  - [db.js]
+  - [routes.js]
+  - [schema.sql]
+* [package.json]:
+  - Simplificado e limpo: removidas as dependências do PostgreSQL (pg, jpeg-js, 
+    pngjs) que não são mais usadas.
+  - Mantidas apenas as dependências essenciais: [express] e [cors].
+* [server.js] (Reescrito Inteiramente como API Gateway):
+  - Agora serve os arquivos estáticos da pasta [public/] na porta 3000.
+  - Atua como Proxy Reverso encaminhando todas as requisições de API (/api/*) 
+    diretamente para o Django na porta 8000.
+  - Contém rotas adaptadoras inteligentes (BFF) para [/api/motoristas] que 
+    unificam e traduzem de forma transparente as tabelas separadas do Django 
+    (Funcionario + CNH) em um formato plano (flat) consumido pelo frontend.
+
+------------------------------------------------------------------------
+2. MUDANÇAS NO FRONTEND (Pasta [public/])
+------------------------------------------------------------------------
+* Todos os arquivos estáticos foram movidos para a pasta [public/] para melhor 
+  organização das pastas do projeto.
+* [public/login.js]:
+  - Integrado ao Django Token Authentication: agora tenta realizar o login real 
+    comunicação via POST em [/api/login/].
+  - Adicionado Fallback Inteligente: se o servidor Django estiver offline ou a 
+    conta não existir no banco, ele reverte automaticamente para o login mock 
+    (admin@email.com / admin123) garantindo que o frontend continue utilizável.
+* [public/script.js]:
+  - Adicionado Interceptador de Fetch Global: injetado um wrapper na função 
+    padrão window.fetch para capturar requisições à API e injetar o cabeçalho 
+    "Authorization: Token <token>" de forma automática em todas as chamadas.
+  - Atualizadas as chamadas de API para apontarem para as rotas corretas do 
+    Express (/api/veiculos e /api/motoristas).
+
+------------------------------------------------------------------------
+3. MUDANÇAS DO BACKEND (Pasta [frotas-backend-main/])
+------------------------------------------------------------------------
+* [frotas-backend-main/requirements.txt]:
+  - Adicionado [django-cors-headers] para suporte nativo a CORS no Django.
+* [frotas-backend-main/backend/settings.py]:
+  - Configurado o pacote [corsheaders] nos apps instalados (INSTALLED_APPS) 
+    e middlewares (MIDDLEWARE).
+  - Definida a permissão global "CORS_ALLOW_ALL_ORIGINS = True" para simplificar 
+    requisições locais de desenvolvimento.
+* [frotas-backend-main/api/management/commands/seed.py]:
+  - Corrigido o script de carga inicial de dados (seed) para se adequar exatamente 
+    aos campos reais dos modelos Django do projeto (ex: remoção do campo "codigo" 
+    em Disponibilidade que não existia, e uso correto de "sigla" em TipoRegistro).
+* [frotas-backend-main/.env.example]:
+  - Criado arquivo de exemplo de variáveis de ambiente para fácil configuração 
+    das chaves do Django e credenciais de conexão ao banco de dados MySQL.
+
+========================================================================
+FIM DO RELATÓRIO
+========================================================================
