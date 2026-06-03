@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedFleet - Gestão Hospitalar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/veiculos.css">
+  <link rel="stylesheet" href="css/funcionarios.css">
+  <link rel="stylesheet" href="css/ocorrencias.css">
+  <link rel="stylesheet" href="css/equipe_medica.css">
+  <link rel="stylesheet" href="css/configuracoes.css">
+  <link rel="stylesheet" href="css/modals.css">
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <i class="ph ph-heartbeat"></i>
+        <h2>MedFleet</h2>
+      </div>
+      <nav class="sidebar-nav-main">
+        <a href="#" class="active" data-target="dashboardPage"><i class="ph ph-squares-four"></i> Dashboard</a>
+        <a href="#" data-target="ocorrenciasPage"><i class="ph ph-warning-circle"></i> Ocorrências</a>
+        <a href="#" data-target="funcionariosPage" class="has-submenu"><i class="ph ph-users-three"></i> Funcionários</a>
+        <div class="sidebar-submenu" id="funcionariosSubmenu">
+          <a href="#" data-filter="Motorista" data-target="funcionariosPage"><i class="ph ph-steering-wheel"></i> Motoristas</a>
+          <a href="#" data-filter="Médico" data-target="funcionariosPage"><i class="ph ph-stethoscope"></i> Médicos</a>
+          <a href="#" data-filter="Enfermeiro" data-target="funcionariosPage"><i class="ph ph-first-aid"></i> Enfermeiros</a>
+          <a href="#" data-filter="Socorrista" data-target="funcionariosPage"><i class="ph ph-siren"></i> Socorristas</a>
+        </div>
+        <a href="#" data-target="veiculosPage"><i class="ph ph-ambulance"></i> Veículos</a>
+        <a href="#" data-target="equipeMedicaPage"><i class="ph ph-users-four"></i> Equipe Médica</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="sidebar-bottom-toggle" id="sidebarBottomToggleBtn" type="button">
+          <span id="sidebarBottomToggleLabel">Mais Opções</span>
+          <i class="ph ph-caret-down" id="sidebarBottomToggleIcon"></i>
+        </button>
+        <div class="sidebar-bottom-content" id="sidebarBottomContent">
+          <div class="sidebar-bottom-item theme-toggle-item">
+            <i class="ph ph-moon"></i>
+            <span>Dark Mode</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="themeToggleSwitch" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <a href="#" class="sidebar-bottom-item" id="settingsLink">
+            <i class="ph ph-gear"></i>
+            <span>Configurações</span>
+          </a>
+          <a href="#" class="sidebar-bottom-item" id="logoutLink">
+            <i class="ph ph-sign-out"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+
+      
+      <header class="topbar">
+        <div class="topbar-search">
+          <i class="ph ph-magnifying-glass"></i>
+          <input type="text" placeholder="Buscar..." id="globalSearch">
+        </div>
+        <div class="topbar-right">
+          <div class="notification-wrapper" style="position: relative;">
+            <button class="topbar-icon-btn" id="notificationBtn" title="Notificações">
+              <i class="ph ph-bell"></i>
+              <span class="notification-dot"></span>
+            </button>
+            <div class="notification-dropdown hidden" id="notificationDropdown">
+              <div class="dropdown-header">
+                <h3>Central de Alertas</h3>
+                <button id="btnMarkAllRead" class="btn-text">Marcar todas como lidas</button>
+              </div>
+              <ul class="dropdown-list" id="dropdownNotificationList">
+                
+              </ul>
+            </div>
+          </div>
+          <div class="user-wrapper" style="position: relative;">
+            <div class="topbar-user" id="userProfileBtn">
+              <div class="topbar-avatar">
+                <i class="ph ph-user"></i>
+              </div>
+              <div class="topbar-user-info">
+                <span class="topbar-user-name">Admin</span>
+                <span class="topbar-user-role">Administrador</span>
+              </div>
+            </div>
+            <div class="profile-dropdown hidden" id="profileDropdown">
+              <div class="profile-dropdown-header">
+                <div class="dropdown-avatar">
+                  <i class="ph ph-user"></i>
+                </div>
+                <div class="dropdown-user-info">
+                  <h4 class="dropdown-name" id="dropdownProfileName">Admin</h4>
+                  <p class="dropdown-role">Administrador</p>
+                </div>
+              </div>
+              <ul class="profile-dropdown-list">
+                <li onclick="showPage('settingsPage'); closeProfileDropdown();">
+                  <i class="ph ph-gear"></i>
+                  <span>Configurações da Conta</span>
+                </li>
+                <li onclick="document.getElementById('themeToggleSwitch').click(); closeProfileDropdown();">
+                  <i class="ph ph-moon"></i>
+                  <span>Alternar Tema</span>
+                </li>
+                <li class="logout-item" id="dropdownLogoutBtn">
+                  <i class="ph ph-sign-out"></i>
+                  <span style="font-weight: 600;">Sair da Conta</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section id="dashboardPage" class="page active">
+        <div class="welcome-banner">
+          <div>
+            <h1 class="welcome-title">Bem-vindo de volta, Admin 👋</h1>
+            <p class="welcome-subtitle">Aqui está o que acontece na sua frota hoje.</p>
+          </div>
+        </div>
+
+        <div class="cards">
+          
+          <div class="card">
+            <div class="card-left">
+              <div class="card-icon card-icon-red">
+                <i class="ph ph-warning-circle"></i>
+              </div>
+              <div class="card-info">
+                <p>Ocorrências Ativas</p>
+                <h2 id="totalOcorrencias">0</h2>
+              </div>
+            </div>
+            <div class="progress-container">
+              <svg class="progress-ring" width="56" height="56">
+                <defs>
+                  <linearGradient id="gradient-red" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ef4444" />
+                    <stop offset="100%" stop-color="#b91c1c" />
+                  </linearGradient>
+                </defs>
+                <circle class="progress-ring-bg" cx="28" cy="28" r="22" stroke-width="4" fill="transparent" />
+                <circle class="progress-ring-circle" id="progressOcorrencias" cx="28" cy="28" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-width="4" fill="transparent" stroke="url(#gradient-red)" stroke-linecap="round" />
+              </svg>
+              <div class="progress-text" id="progressTextOcorrencias">0%</div>
+            </div>
+          </div>
+
+          
+          <div class="card">
+            <div class="card-left">
+              <div class="card-icon card-icon-blue">
+                <i class="ph ph-navigation-arrow"></i>
+              </div>
+              <div class="card-info">
+                <p>Veículos em Rota</p>
+                <h2 id="viaturasRota">0</h2>
+              </div>
+            </div>
+            <div class="progress-container">
+              <svg class="progress-ring" width="56" height="56">
+                <defs>
+                  <linearGradient id="gradient-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3b82f6" />
+                    <stop offset="100%" stop-color="#1d4ed8" />
+                  </linearGradient>
+                </defs>
+                <circle class="progress-ring-bg" cx="28" cy="28" r="22" stroke-width="4" fill="transparent" />
+                <circle class="progress-ring-circle" id="progressRota" cx="28" cy="28" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-width="4" fill="transparent" stroke="url(#gradient-blue)" stroke-linecap="round" />
+              </svg>
+              <div class="progress-text" id="progressTextRota">0%</div>
+            </div>
+          </div>
+
+          
+          <div class="card">
+            <div class="card-left">
+              <div class="card-icon card-icon-green">
+                <i class="ph ph-users"></i>
+              </div>
+              <div class="card-info">
+                <p>Profissionais Disponíveis</p>
+                <h2 id="equipeDisponivel">0</h2>
+              </div>
+            </div>
+            <div class="progress-container">
+              <svg class="progress-ring" width="56" height="56">
+                <defs>
+                  <linearGradient id="gradient-green" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#047857" />
+                  </linearGradient>
+                </defs>
+                <circle class="progress-ring-bg" cx="28" cy="28" r="22" stroke-width="4" fill="transparent" />
+                <circle class="progress-ring-circle" id="progressEquipe" cx="28" cy="28" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-width="4" fill="transparent" stroke="url(#gradient-green)" stroke-linecap="round" />
+              </svg>
+              <div class="progress-text" id="progressTextEquipe">0%</div>
+            </div>
+          </div>
+
+          
+          <div class="card">
+            <div class="card-left">
+              <div class="card-icon card-icon-yellow">
+                <i class="ph ph-ambulance"></i>
+              </div>
+              <div class="card-info">
+                <p>Total de Veículos</p>
+                <h2 id="totalViaturas">0</h2>
+              </div>
+            </div>
+            <div class="progress-container">
+              <svg class="progress-ring" width="56" height="56">
+                <defs>
+                  <linearGradient id="gradient-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#b45309" />
+                  </linearGradient>
+                </defs>
+                <circle class="progress-ring-bg" cx="28" cy="28" r="22" stroke-width="4" fill="transparent" />
+                <circle class="progress-ring-circle" id="progressFrota" cx="28" cy="28" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-width="4" fill="transparent" stroke="url(#gradient-yellow)" stroke-linecap="round" />
+              </svg>
+              <div class="progress-text" id="progressTextFrota">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          
+          <div class="dashboard-left">
+            <div class="alerts-panel">
+              <div class="panel-header">
+                <h3><i class="ph ph-bell"></i> Alertas Operacionais</h3>
+                <span class="pulse-dot"></span>
+              </div>
+              <ul id="alertList" class="alert-list"></ul>
+            </div>
+          </div>
+
+          
+          <div class="dashboard-right">
+            <div class="timeline-panel">
+              <div class="panel-header">
+                <h3><i class="ph ph-activity"></i> Linha do Tempo Operacional</h3>
+                <span class="live-badge">LIVE</span>
+              </div>
+              <div class="timeline-container" id="liveTimeline">
+                
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="veiculosPage" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Veículos Hospitalares</h1>
+            <p class="subtitle">Monitoramento e controle logístico em tempo real</p>
+          </div>
+          <button id="addVeiculoBtn" type="button"><i class="ph ph-plus-circle"></i> Adicionar Ambulância</button>
+        </div>
+        <div class="page-body">
+        
+        <div class="tracking-sidebar" id="veiculosSidebar">
+          <div class="pill-filters">
+            <p>Filtrar Status:</p>
+            <div class="pill-group">
+              <button class="pill active">Todos <span class="badge">4</span></button>
+              <button class="pill">Disponível <span class="badge">1</span></button>
+              <button class="pill">Em rota <span class="badge">2</span></button>
+              <button class="pill">Emergência <span class="badge">1</span></button>
+            </div>
+          </div>
+
+          <div id="veiculosList" class="tracking-grid"></div>
+        </div>
+
+        
+        <div class="vehicle-details-panel hidden" id="veiculosDetail">
+          <div class="details-top-bar">
+            <button class="close-details-btn" onclick="closeDetails('veiculos')">
+              <i class="ph ph-arrow-left"></i> Voltar para lista
+            </button>
+          </div>
+          <div class="details-header">
+            <div class="header-title">
+              <h2 id="detailPlate">AMB-1020</h2>
+              <span id="detailStatus" class="status-badge badge-route"><i class="ph ph-navigation-arrow"></i> Em rota</span>
+            </div>
+            <div class="header-actions">
+              <button class="btn-outline-primary"><i class="ph ph-phone"></i> Ligar Motorista</button>
+              <button class="btn-primary"><i class="ph ph-chat-teardrop-dots"></i> Mensagem</button>
+            </div>
+          </div>
+
+          <div class="details-tabs">
+            <button class="tab active">Informações</button>
+            <button class="tab">Motorista</button>
+            <button class="tab">Documentos</button>
+            <button class="tab">Histórico</button>
+          </div>
+
+          <div class="details-content">
+             <div class="large-vehicle-image">
+               <img src="assets/ambulance.png" alt="Ambulância em foco" />
+             </div>
+
+             <div class="vehicle-info-grid">
+               <div class="info-box">
+                 <p>Marca / Modelo</p>
+                 <h4 id="detailModelo">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Categoria</p>
+                 <h4 id="detailCategoria">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Ano</p>
+                 <h4 id="detailAno">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Quilometragem (KM)</p>
+                 <h4 id="detailKm">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Motorista Atual</p>
+                 <h4 id="detailMotorista">-</h4>
+               </div>
+             </div>
+
+             <div class="admin-actions">
+               <button class="btn-outline" id="btnEditVeiculo"><i class="ph ph-pencil-simple"></i> Editar Cadastro</button>
+               <button class="btn-outline-danger" id="btnDeleteVeiculo"><i class="ph ph-trash"></i> Remover Veículo</button>
+             </div>
+          </div>
+        </div>
+      </div>
+
+        
+        <div id="veiculoModal" class="modal-overlay hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3><i class="ph ph-ambulance"></i> Cadastrar Novo Veículo</h3>
+              <button class="close-modal-btn" id="closeVeiculoModal"><i class="ph ph-x"></i></button>
+            </div>
+
+            <div class="modal-body form-grid">
+              <div class="form-group">
+                <label>Placa</label>
+                <input id="inputPlaca" placeholder="EX: ABC-1234" />
+              </div>
+
+              <div class="form-group">
+                <label>Marca</label>
+                <input id="inputMarca" placeholder="EX: Mercedes-Benz" />
+              </div>
+
+              <div class="form-group">
+                <label>Modelo</label>
+                <input id="inputModelo" placeholder="EX: Sprinter" />
+              </div>
+
+              <div class="form-group">
+                <label>Categoria (CNH)</label>
+                <select id="inputCategoria">
+                  <option value="">Selecione...</option>
+                  <option value="UTI Móvel">UTI Móvel</option>
+                  <option value="Suporte Básico">Suporte Básico</option>
+                  <option value="Administrativo">Administrativo</option>
+                  <option value="Apoio Rápido">Apoio Rápido</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>CNH Necessária</label>
+                <select id="inputCnhNecessaria">
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Ano de Fabricação</label>
+                <input id="inputAno" type="number" placeholder="2024" />
+              </div>
+
+              <div class="form-group">
+                <label>Quilometragem (KM)</label>
+                <input id="inputKm" type="number" placeholder="0" />
+              </div>
+
+              <div class="form-group full-width">
+                <label>Motorista Responsável</label>
+                <div class="autocomplete-container">
+                  <input id="inputMotorista" placeholder="Buscar motorista cadastrado..." autocomplete="off" />
+                  <ul id="motoristaSugestoes" class="sugestoes hidden"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button id="cancelVeiculo" class="btn-outline-danger">Cancelar</button>
+              <button id="saveVeiculo" class="btn-primary"><i class="ph ph-floppy-disk"></i> Salvar Veículo</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      
+      <section id="funcionariosPage" class="page">
+        <div class="page-header">
+          <div>
+            <h1 id="funcionariosPageTitle">Funcionários</h1>
+            <p class="subtitle" id="funcionariosPageSubtitle">Todos os profissionais vinculados à frota hospitalar</p>
+          </div>
+          <button id="addFuncionarioBtn" type="button"><i class="ph ph-plus-circle"></i> Adicionar Funcionário</button>
+        </div>
+
+        <div class="page-body">
+        
+        <div class="tracking-sidebar" id="funcionariosSidebar">
+          <div id="funcionariosList" class="tracking-grid"></div>
+        </div>
+
+        
+        <div class="vehicle-details-panel hidden" id="funcionariosDetail">
+          <div class="details-top-bar">
+            <button class="close-details-btn" onclick="closeDetails('funcionarios')">
+              <i class="ph ph-arrow-left"></i> Voltar para lista
+            </button>
+          </div>
+          <div class="details-header">
+            <div class="header-title">
+              <h2 id="detailFuncNome">Selecione um Funcionário</h2>
+              <span id="detailFuncStatus" class="status-badge badge-available"><i class="ph ph-check-circle"></i> Disponível</span>
+            </div>
+            <div class="header-actions">
+              <button class="btn-outline-primary"><i class="ph ph-phone"></i> Ligar</button>
+              <button class="btn-primary"><i class="ph ph-chat-teardrop-dots"></i> Mensagem</button>
+            </div>
+          </div>
+
+          <div class="details-tabs">
+            <button class="tab active">Informações</button>
+            <button class="tab">Documentos</button>
+            <button class="tab">Histórico</button>
+          </div>
+
+          <div class="details-content">
+             <div class="large-vehicle-image" style="display: flex; justify-content: center; align-items: center; background: var(--bg-secondary); border-radius: 12px; padding: 2rem;">
+               <i class="ph ph-user-circle" id="detailFuncIcon" style="font-size: 120px; color: var(--text-muted);"></i>
+             </div>
+
+             <div class="vehicle-info-grid">
+               <div class="info-box">
+                 <p>Cargo</p>
+                 <h4 id="detailFuncCargo">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Idade</p>
+                 <h4 id="detailFuncIdade">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>CPF</p>
+                 <h4 id="detailFuncCpf">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Telefone</p>
+                 <h4 id="detailFuncTelefone">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Email</p>
+                 <h4 id="detailFuncEmail">-</h4>
+               </div>
+               <div class="info-box" id="detailFuncAptoBox">
+                 <p>Apto a Dirigir?</p>
+                 <h4 id="detailFuncApto">-</h4>
+               </div>
+               
+               <div class="info-box" id="detailFuncCnhBox">
+                 <p>CNH</p>
+                 <h4 id="detailFuncCnh">-</h4>
+               </div>
+               <div class="info-box" id="detailFuncValidadeCnhBox">
+                 <p>Validade CNH</p>
+                 <h4 id="detailFuncValidadeCnh">-</h4>
+               </div>
+               
+               <div class="info-box" id="detailFuncRegistroBox">
+                 <p>Registro Profissional</p>
+                 <h4 id="detailFuncRegistro">-</h4>
+               </div>
+             </div>
+
+             <div class="admin-actions">
+               <button class="btn-outline" id="btnEditFuncionario"><i class="ph ph-pencil-simple"></i> Editar Cadastro</button>
+               <button class="btn-outline-danger" id="btnDeleteFuncionario"><i class="ph ph-trash"></i> Remover Funcionário</button>
+             </div>
+          </div>
+        </div>
+      </div>
+
+        
+        <div id="funcionarioModal" class="modal-overlay hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3><i class="ph ph-users-three"></i> Cadastrar Funcionário</h3>
+              <button class="close-modal-btn" id="closeFuncionarioModal"><i class="ph ph-x"></i></button>
+            </div>
+
+            <div class="modal-body form-grid">
+              <div class="form-group full-width">
+                <label>Nome Completo</label>
+                <input id="inputFuncNome" placeholder="EX: João da Silva" />
+              </div>
+
+              <div class="form-group">
+                <label>Cargo / Função</label>
+                <select id="inputFuncCargo">
+                  <option value="">Selecione...</option>
+                  <option value="Motorista">Motorista</option>
+                  <option value="Médico">Médico</option>
+                  <option value="Enfermeiro">Enfermeiro</option>
+                  <option value="Socorrista">Socorrista</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>CPF</label>
+                <input id="inputFuncCpf" placeholder="EX: 000.000.000-00" />
+              </div>
+
+              <div class="form-group">
+                <label>Idade</label>
+                <input id="inputFuncIdade" type="number" placeholder="EX: 35" />
+              </div>
+
+              <div class="form-group">
+                <label>Telefone</label>
+                <input id="inputFuncTelefone" placeholder="(00) 00000-0000" />
+              </div>
+
+              <div class="form-group full-width">
+                <label>Email</label>
+                <input id="inputFuncEmail" type="email" placeholder="email@exemplo.com" />
+              </div>
+
+              <div class="form-group" id="groupAptoDirigir">
+                <label>Apto a Dirigir?</label>
+                <select id="inputFuncApto">
+                  <option value="Não">Não</option>
+                  <option value="Sim">Sim</option>
+                </select>
+              </div>
+
+              
+              <div class="form-group conditional-field" id="fieldCnh">
+                <label>CNH</label>
+                <input id="inputFuncCnh" placeholder="Número da CNH" />
+              </div>
+
+              <div class="form-group conditional-field" id="fieldValidadeCnh">
+                <label>Validade CNH</label>
+                <input id="inputFuncValidadeCnh" type="date" />
+              </div>
+
+              
+              <div class="form-group conditional-field" id="fieldRegistro">
+                <label>Registro Profissional (CRM/Coren/etc)</label>
+                <input id="inputFuncRegistro" placeholder="Número do registro" />
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button id="cancelFuncionario" class="btn-outline-danger">Cancelar</button>
+              <button id="saveFuncionario" class="btn-primary"><i class="ph ph-floppy-disk"></i> Salvar Funcionário</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="ocorrenciasPage" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Gestão de Ocorrências</h1>
+            <p class="subtitle">Abertura e acompanhamento de emergências e solicitações</p>
+          </div>
+          <button id="addOcorrenciaBtn" type="button"><i class="ph ph-plus-circle"></i> Nova Ocorrência</button>
+        </div>
+
+        <div class="page-body">
+        
+        <div class="tracking-sidebar" id="ocorrenciasSidebar">
+          <div class="pill-filters">
+            <p>Filtrar Status:</p>
+            <div class="pill-group">
+              <button class="pill active">Todas <span class="badge" id="badgeTotalOcorrencias">0</span></button>
+              <button class="pill">Ativa</button>
+              <button class="pill">Em Atend.</button>
+              <button class="pill">Finalizada</button>
+            </div>
+          </div>
+          <div id="ocorrenciasList" class="tracking-grid"></div>
+        </div>
+
+        
+        <div class="vehicle-details-panel hidden" id="ocorrenciasDetail">
+          <div class="details-top-bar">
+            <button class="close-details-btn" onclick="closeDetails('ocorrencias')">
+              <i class="ph ph-arrow-left"></i> Voltar para lista
+            </button>
+          </div>
+          <div class="details-header">
+            <div class="header-title">
+              <h2 id="detailOcorrenciaTitulo">Selecione uma Ocorrência</h2>
+              <span id="detailOcorrenciaStatus" class="status-badge badge-emergency"><i class="ph ph-warning-circle"></i> Pendente</span>
+            </div>
+            <div class="header-actions">
+              <button class="btn-outline-primary" id="btnResolverOcorrencia"><i class="ph ph-check-circle"></i> Finalizar</button>
+            </div>
+          </div>
+
+          <div class="details-tabs">
+            <button class="tab active">Detalhes da Ocorrência</button>
+          </div>
+
+          <div class="details-content">
+             <div class="large-vehicle-image" style="display: flex; justify-content: center; align-items: center; background: var(--bg-secondary); border-radius: 12px; padding: 2rem;">
+               <i class="ph ph-warning-circle" style="font-size: 80px; color: var(--status-emergency);"></i>
+             </div>
+
+             <div class="vehicle-info-grid">
+               <div class="info-box">
+                 <p>Prioridade</p>
+                 <h4 id="detailOcorrenciaPrioridade">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Data</p>
+                 <h4 id="detailOcorrenciaData">-</h4>
+               </div>
+               <div class="info-box full-width">
+                 <p>Paciente / Solicitante</p>
+                 <h4 id="detailOcorrenciaPaciente">-</h4>
+               </div>
+               <div class="info-box full-width">
+                 <p>Endereço / Localização</p>
+                 <h4 id="detailOcorrenciaEndereco">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Viatura</p>
+                 <h4 id="detailOcorrenciaVeiculo">-</h4>
+               </div>
+               <div class="info-box">
+                 <p>Equipe / Motorista</p>
+                 <h4 id="detailOcorrenciaEquipe">-</h4>
+               </div>
+               <div class="info-box full-width">
+                 <p>Descrição</p>
+                 <p id="detailOcorrenciaDescricao" style="margin-top: 8px; line-height: 1.6; color: var(--text);">-</p>
+               </div>
+             </div>
+
+             <div class="admin-actions" style="margin-top: 30px;">
+               <button class="btn-outline" id="btnEditOcorrencia"><i class="ph ph-pencil-simple"></i> Editar Ocorrência</button>
+               <button class="btn-outline-danger" id="btnDeleteOcorrencia"><i class="ph ph-trash"></i> Remover</button>
+             </div>
+          </div>
+        </div>
+      </div>
+
+        
+        <div id="ocorrenciaModal" class="modal-overlay hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3><i class="ph ph-warning-circle"></i> Nova Ocorrência</h3>
+              <button class="close-modal-btn" id="closeOcorrenciaModal"><i class="ph ph-x"></i></button>
+            </div>
+
+            <div class="modal-body form-grid">
+              <div class="form-group full-width">
+                <label>Título / Tipo</label>
+                <input id="inputOcorrenciaTitulo" placeholder="EX: Mal súbito, Acidente de trânsito..." />
+              </div>
+
+              <div class="form-group">
+                <label>Paciente / Solicitante</label>
+                <input id="inputOcorrenciaPaciente" placeholder="Nome se aplicável" />
+              </div>
+
+              <div class="form-group">
+                <label>Prioridade</label>
+                <select id="inputOcorrenciaPrioridade">
+                  <option value="Baixa">Baixa (Rotina)</option>
+                  <option value="Média">Média (Urgência)</option>
+                  <option value="Alta">Alta (Emergência)</option>
+                  <option value="Crítica">Crítica (Risco de Vida)</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Endereço</label>
+                <input id="inputOcorrenciaEndereco" placeholder="Endereço da ocorrência..." />
+              </div>
+
+              <div class="form-group">
+                <label>Status</label>
+                <select id="inputOcorrenciaStatus">
+                  <option value="Ativa">Ativa</option>
+                  <option value="Em Atendimento">Em Atendimento</option>
+                  <option value="Finalizada">Finalizada</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Viatura Despachada (Opcional)</label>
+                <div class="autocomplete-container">
+                  <input id="inputOcorrenciaVeiculo" placeholder="Buscar viatura..." autocomplete="off" />
+                  <ul id="ocorrenciaVeiculoSugestoes" class="sugestoes hidden"></ul>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Equipe / Motorista (Opcional)</label>
+                <div class="autocomplete-container">
+                  <input id="inputOcorrenciaEquipe" placeholder="Buscar profissional..." autocomplete="off" />
+                  <ul id="ocorrenciaEquipeSugestoes" class="sugestoes hidden"></ul>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Descrição Detalhada</label>
+                <textarea id="inputOcorrenciaDescricao" rows="4"
+                  placeholder="Descreva os sintomas, situação do local, etc..."
+                  style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; font-family: 'Inter', sans-serif; resize: vertical;"></textarea>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button id="cancelOcorrencia" class="btn-outline-danger">Cancelar</button>
+              <button id="saveOcorrencia" class="btn-primary"><i class="ph ph-paper-plane-right"></i> Salvar
+                Ocorrência</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="manutencoesPage" class="page">
+        <h1>Manutenções</h1>
+        <input id="searchManutencoes" class="search-input" placeholder="Buscar por veículo ou data" />
+
+        <button id="addManutencaoBtn" type="button">+ Nova Manutenção</button>
+
+        <div id="manutencoesList" class="page-inner"></div>
+
+        <div id="manutencaoForm" class="hidden form-panel">
+          <h3>Cadastrar Manutenção</h3>
+
+          <label>Veículo</label>
+          <div class="autocomplete-container">
+            <input id="inputVeiculoManut" placeholder="Buscar veículo..." autocomplete="off" />
+            <ul id="veiculoSugestoesManut" class="sugestoes hidden"></ul>
+          </div>
+
+          <label>Data</label>
+          <input id="inputDataManut" type="date" placeholder="Selecione a data" />
+
+          <label>Status</label>
+          <input id="inputStatusManut" placeholder="Status" />
+
+          <div class="form-actions">
+            <button id="saveManutencao" type="button">Salvar</button>
+            <button id="cancelManutencao" type="button">Cancelar</button>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="abastecimentosPage" class="page">
+        <h1>Abastecimentos</h1>
+        <input id="searchAbastecimentos" class="search-input" placeholder="Buscar por veículo, posto ou data" />
+
+        <button id="addAbastecimentoBtn" type="button">+ Novo Abastecimento</button>
+
+        <div id="abastecimentosList" class="page-inner"></div>
+
+        <div id="abastecimentoForm" class="hidden form-panel">
+          <h3>Cadastrar Abastecimento</h3>
+
+          <label>Veículo</label>
+          <div class="autocomplete-container">
+            <input id="inputVeiculoAbast" placeholder="Buscar veículo..." autocomplete="off" />
+            <ul id="veiculoSugestoesAbast" class="sugestoes hidden"></ul>
+          </div>
+
+          <label>Data</label>
+          <input id="inputDataAbast" type="date" placeholder="Selecione a data" />
+
+          <label for="combustivel">Tipo de Combustível</label>
+          <select id="combustivel" name="combustivel" required>
+            <option value="">Selecione</option>
+            <option value="etanol">Etanol</option>
+            <option value="gasolina">Gasolina</option>
+            <option value="alcool">Álcool</option>
+            <option value="diesel">Diesel</option>
+          </select>
+
+          <label>Nome do Posto</label>
+          <input id="inputPosto" placeholder="Posto de combustível" />
+
+          <label>Litros</label>
+          <input id="inputLitros" type="number" step="0.01" placeholder="Litros" />
+
+          <label>Valor</label>
+          <input id="inputValor" type="number" step="0.01" placeholder="Valor" />
+
+          <div class="form-actions">
+            <button id="saveAbastecimento" type="button">Salvar</button>
+            <button id="cancelAbastecimento" type="button">Cancelar</button>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="equipeMedicaPage" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Formação de Equipes Médicas</h1>
+            <p class="subtitle">Montagem e controle de equipes temporárias de saúde</p>
+          </div>
+          <button id="addEquipeBtn" type="button"><i class="ph ph-plus-circle"></i> Nova Equipe</button>
+        </div>
+
+        <div class="page-body">
+          
+          <div class="tracking-sidebar" id="equipeMedicaSidebar">
+            <div id="equipeMedicaList" class="tracking-grid"></div>
+          </div>
+
+          
+          <div class="vehicle-details-panel hidden" id="equipeMedicaDetail">
+            <div class="details-top-bar">
+              <button class="close-details-btn" onclick="closeDetails('equipeMedica')">
+                <i class="ph ph-arrow-left"></i> Voltar para lista
+              </button>
+            </div>
+            <div class="details-header">
+              <div class="header-title">
+                <h2 id="detailEquipeNome">Selecione uma Equipe</h2>
+                <span id="detailEquipeStatus" class="status-badge badge-available"><i class="ph ph-users"></i> Ativa</span>
+              </div>
+            </div>
+
+            <div class="details-tabs">
+              <button class="tab active">Informações da Equipe</button>
+            </div>
+
+            <div class="details-content">
+              <div class="large-vehicle-image" style="display: flex; justify-content: center; align-items: center; background: var(--bg-secondary); border-radius: 12px; padding: 2rem;">
+                <i class="ph ph-users-three" style="font-size: 100px; color: var(--text-muted);"></i>
+              </div>
+
+              <div class="vehicle-info-grid">
+                <div class="info-box">
+                  <p>Data / Período</p>
+                  <h4 id="detailEquipeData">-</h4>
+                </div>
+                <div class="info-box">
+                  <p>Turno</p>
+                  <h4 id="detailEquipeTurno">-</h4>
+                </div>
+                <div class="info-box">
+                  <p>Viatura / Veículo</p>
+                  <h4 id="detailEquipeVeiculo">-</h4>
+                </div>
+                <div class="info-box full-width">
+                  <p>Profissionais da Equipe</p>
+                  <div id="detailEquipeMembrosList" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                    
+                  </div>
+                </div>
+                <div class="info-box full-width">
+                  <p>Observações</p>
+                  <p id="detailEquipeObs" style="margin-top: 8px; line-height: 1.6; color: var(--text);">-</p>
+                </div>
+              </div>
+
+              <div class="admin-actions">
+                <button class="btn-outline" id="btnEditEquipe"><i class="ph ph-pencil-simple"></i> Editar Equipe</button>
+                <button class="btn-outline-danger" id="btnDeleteEquipe"><i class="ph ph-trash"></i> Remover Equipe</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="equipeMedicaModal" class="modal-overlay hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3><i class="ph ph-users-four"></i> Formar Equipe Médica</h3>
+              <button class="close-modal-btn" id="closeEquipeMedicaModal"><i class="ph ph-x"></i></button>
+            </div>
+
+            <div class="modal-body form-grid">
+              <div class="form-group full-width">
+                <label>Nome da Equipe</label>
+                <input id="inputEquipeNome" placeholder="EX: Equipe de Plantão - Sábado" />
+              </div>
+
+              <div class="form-group">
+                <label>Data</label>
+                <input id="inputEquipeData" type="date" />
+              </div>
+
+              <div class="form-group">
+                <label>Turno</label>
+                <select id="inputEquipeTurno">
+                  <option value="Manhã">Manhã</option>
+                  <option value="Tarde">Tarde</option>
+                  <option value="Noite">Noite</option>
+                  <option value="Integral">Integral</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Viatura / Veículo</label>
+                <select id="inputEquipeVeiculo">
+                  <option value="">Selecione um veículo...</option>
+                </select>
+              </div>
+
+              
+              <div class="form-group full-width">
+                <label>Adicionar Membro à Equipe</label>
+                <div class="autocomplete-container">
+                  <input id="inputEquipeMembroBuscar" placeholder="Buscar profissional por nome..." autocomplete="off" />
+                  <ul id="equipeMembroSugestoes" class="sugestoes hidden"></ul>
+                </div>
+              </div>
+
+              
+              <div class="form-group full-width">
+                <label>Profissionais Selecionados</label>
+                <div id="equipeMembrosChipsContainer" style="display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; padding: 10px; border: 1px dashed var(--border); border-radius: 12px; background: var(--bg-card);">
+                  <span style="color: var(--text-muted); font-size: 13px;">Nenhum profissional selecionado</span>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Observações / Notas</label>
+                <textarea id="inputEquipeObs" rows="3" placeholder="Informações adicionais sobre o plantão ou equipe..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; font-family: 'Inter', sans-serif; resize: vertical;"></textarea>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button id="cancelEquipeMedica" class="btn-outline-danger">Cancelar</button>
+              <button id="saveEquipeMedica" class="btn-primary"><i class="ph ph-floppy-disk"></i> Salvar Equipe</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="settingsPage" class="page">
+        <div class="page-header">
+          <div>
+            <h1>Configurações do Sistema</h1>
+            <p class="subtitle">Gerencie seu perfil, preferências visuais e alertas operacionais</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          
+          <div class="settings-nav">
+            <button class="settings-nav-btn active" data-tab="tabPerfil">
+              <i class="ph ph-user-gear"></i> Meu Perfil
+            </button>
+            <button class="settings-nav-btn" data-tab="tabNotificacoes">
+              <i class="ph ph-bell-ringing"></i> Notificações
+            </button>
+            <button class="settings-nav-btn" data-tab="tabAparencia">
+              <i class="ph ph-palette"></i> Aparência & Sistema
+            </button>
+          </div>
+
+          
+          <div class="settings-content-card">
+            
+            <div id="tabPerfil" class="settings-tab-pane active">
+              <h3>Informações Pessoais</h3>
+              <p class="tab-desc">Personalize sua foto de exibição e suas informações de contato operacionais.</p>
+              
+              <div class="profile-avatar-section">
+                <label>Selecione seu Avatar Operacional</label>
+                <div class="avatar-selector-grid">
+                  <div class="avatar-option selected" data-avatar="admin">
+                    <i class="ph ph-user-gear"></i>
+                    <span>Admin</span>
+                  </div>
+                  <div class="avatar-option" data-avatar="medico">
+                    <i class="ph ph-stethoscope"></i>
+                    <span>Médico</span>
+                  </div>
+                  <div class="avatar-option" data-avatar="enfermeiro">
+                    <i class="ph ph-first-aid"></i>
+                    <span>Enfermeiro</span>
+                  </div>
+                  <div class="avatar-option" data-avatar="socorrista">
+                    <i class="ph ph-siren"></i>
+                    <span>Socorrista</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-top: 24px;">
+                <div class="form-group">
+                  <label>Nome Completo</label>
+                  <input type="text" id="settingProfileName" placeholder="Ex: Lucca Admin" />
+                </div>
+                <div class="form-group">
+                  <label>E-mail Institucional</label>
+                  <input type="email" id="settingProfileEmail" placeholder="Ex: admin@medfleet.com" />
+                </div>
+                <div class="form-group">
+                  <label>Matrícula Hospitalar (Bloqueado)</label>
+                  <input type="text" id="settingProfileMatricula" value="MF-2026-987" disabled />
+                </div>
+                <div class="form-group">
+                  <label>Cargo Operacional (Bloqueado)</label>
+                  <input type="text" id="settingProfileCargo" value="Administrador Geral" disabled />
+                </div>
+              </div>
+
+              <hr class="settings-hr" />
+
+              <h3>Alterar Senha</h3>
+              <p class="tab-desc">Mantenha sua conta segura alterando sua credencial de acesso regularmente.</p>
+              
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Senha Atual</label>
+                  <input type="password" id="settingProfileOldPass" placeholder="••••••••" />
+                </div>
+                <div class="form-group" style="grid-column: span 1;">
+                  <label>Nova Senha</label>
+                  <input type="password" id="settingProfileNewPass" placeholder="Mínimo 6 caracteres" />
+                </div>
+                <div class="form-group" style="grid-column: span 1;">
+                  <label>Confirmar Nova Senha</label>
+                  <input type="password" id="settingProfileConfirmPass" placeholder="Repita a nova senha" />
+                </div>
+              </div>
+
+              <div class="settings-footer">
+                <button id="btnSaveProfile" class="btn-primary" style="border:none; cursor:pointer;"><i class="ph ph-floppy-disk"></i> Salvar Alterações</button>
+              </div>
+            </div>
+
+            
+            <div id="tabNotificacoes" class="settings-tab-pane">
+              <h3>Preferências de Alerta</h3>
+              <p class="tab-desc">Gerencie a forma como os avisos visuais e lembretes são exibidos na tela.</p>
+
+              <div class="settings-option-list">
+                <div class="settings-option-item">
+                  <div class="option-info">
+                    <h4>Notificações no Navegador (Push)</h4>
+                    <p>Exibir alertas nativos do navegador quando novas ocorrências forem abertas por outros setores.</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="settingNotifyPush" checked>
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div class="settings-option-item">
+                  <div class="option-info">
+                    <h4>Lembretes de Revisão de Viatura</h4>
+                    <p>Disparar um aviso quando uma ambulância ativa atingir quilometragem de manutenção preventiva.</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="settingNotifyMaint" checked>
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            
+            <div id="tabAparencia" class="settings-tab-pane">
+              <h3>Interface Operacional</h3>
+              <p class="tab-desc">Ajuste os parâmetros visuais para tornar o uso do painel mais confortável.</p>
+
+              <div class="settings-option-list">
+                <div class="settings-option-item">
+                  <div class="option-info">
+                    <h4>Modo Escuro (Dark Mode)</h4>
+                    <p>Alterna para a paleta escura que reduz a fadiga ocular durante plantões noturnos.</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="settingDarkModeToggle">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div class="settings-option-item">
+                  <div class="option-info">
+                    <h4>Layout de Alta Densidade (Modo Compacto)</h4>
+                    <p>Reduz paddings e espaçamentos dos cards. Perfeito para monitorar múltiplos veículos sem rolar a página.</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="settingCompactLayout">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <hr class="settings-hr" />
+
+              <h3>Parâmetros de Localização</h3>
+              <p class="tab-desc">Regule a exibição de horários das ocorrências registradas no sistema.</p>
+
+              <div class="form-group" style="max-width: 400px; margin-bottom: 24px;">
+                <label>Fuso Horário Operacional</label>
+                <select id="settingTimezone" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text);">
+                  <option value="America/Sao_Paulo">América do Sul (Brasília - GMT-3)</option>
+                  <option value="America/Manaus">América do Sul (Manaus - GMT-4)</option>
+                  <option value="GMT">Horário Padrão de Greenwich (GMT-0)</option>
+                </select>
+              </div>
+
+              <hr class="settings-hr" />
+
+              <h3 style="color: #ef4444;">Área de Segurança</h3>
+              <p class="tab-desc">Opções que afetam os caches locais guardados em seu navegador.</p>
+
+              <div style="background: rgba(239, 68, 68, 0.05); border: 1px dashed rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                <div>
+                  <h4 style="color: #ef4444; font-size: 14px; font-weight: 600;">Redefinir Dados de Simulação</h4>
+                  <p style="font-size: 12px; color: var(--text-light); margin-top: 2px;">Isso irá apagar todo o cache do localStorage e recarregar os dados padrões da frota hospitalar.</p>
+                </div>
+                <button id="btnClearCache" class="btn-outline-danger" style="padding: 10px 16px; font-size: 13px; font-weight: 600; border-radius: 10px; border: 1px solid #ef4444; background: transparent; color: #ef4444; cursor: pointer; transition: 0.2s;">Redefinir Dados</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/veiculos.js"></script>
+  <script src="js/funcionarios.js"></script>
+  <script src="js/ocorrencias.js"></script>
+  <script src="js/equipe_medica.js"></script>
+  <script src="js/configuracoes.js"></script>
+  <div id="toastContainer" class="toast-container"></div>
+</body>
+
+</html>

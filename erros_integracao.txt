@@ -1,0 +1,131 @@
+MEDFLEET - RELATÓRIO DE ERROS E MUDANÇAS PARA A INTEGRAÇÃO FRONTEND/BACKEND
+========================================================================
+
+Este documento apresenta uma análise detalhada dos problemas de integração atuais entre
+o Frontend e o Backend e lista as mudanças que devem ser realizadas, priorizando as
+alterações no Frontend para evitar modificações desnecessárias no Backend.
+
+------------------------------------------------------------------------
+1. ERROS CRÍTICOS DE CONFIGURAÇÃO E AMBIENTE (BACKEND)
+------------------------------------------------------------------------
+* Ausência de arquivo .env: 
+  O backend necessita de variáveis de ambiente para definir ALLOWED_HOSTS, DEBUG, 
+  SECRET_KEY e as credenciais de banco de dados. Sem ele, o Django não inicializa.
+  
+* Banco de Dados MySQL:
+  O backend está configurado para utilizar MySQL. Caso você não tenha um servidor MySQL
+  rodando localmente, sugerimos alterar temporariamente as configurações no backend
+  (no arquivo `settings.py`) para utilizar o SQLite (banco em arquivo local `db.sqlite3`),
+  que não necessita de nenhuma instalação de serviço de banco de dados.
+
+------------------------------------------------------------------------
+2. ERROS DE ROTAS E CONVENÇÃO DE CHAMADAS DA API (FRONTEND)
+------------------------------------------------------------------------
+* Falta de Barra (/):
+  O Django REST Framework (DRF) com o roteador padrão exige que as URLs terminem com 
+  uma barra (ex: `/api/veiculos/`). As chamadas do frontend estão omitindo a barra final 
+  (ex: `/api/veiculos`), o que gera erros de redirecionamento ou falhas em métodos
+  como POST, PUT e DELETE.
+  
+* Endpoint Inexistente (/motoristas):
+  No arquivo `funcionarios.js`, o frontend busca motoristas no endpoint `/api/motoristas`.
+  Esse endpoint não existe no backend. Toda a gestão de pessoas deve passar por:
+  - `/api/funcionarios/`
+  - `/api/cnhs/`
+  - `/api/profissionais-saude/`
+
+------------------------------------------------------------------------
+3. DIVERGÊNCIAS ENTRE MODELOS (FRONTEND VS BACKEND)
+------------------------------------------------------------------------
+
+A. Mapeamento de Funcionários:
+* Frontend: Trata todos os profissionais como um único objeto contendo nome, cargo, CPF,
+  cnh, validade da CNH, e registro profissional.
+* Backend: Divide esses dados em três tabelas/endpoints:
+  1. `Funcionario`: Nome, CPF, Telefone, Email, Data de Nascimento (o backend não aceita
+     campo 'idade') e Disponibilidade.
+  2. `CNH`: Relacionado com `Funcionario`, contendo o número, categoria e validade.
+  3. `ProfissionalSaude`: Relacionado com `Funcionario`, vinculando-o a um `Cargo`
+     e contendo o número de registro (CRM/COREN).
+* Mudança Necessária: O frontend precisará fazer o carregamento combinado desses três 
+  endpoints e uni-los localmente no JavaScript para exibição. Ao salvar um novo
+  funcionário, o frontend fará chamadas sequenciais (primeiro cadastrar o Funcionario,
+  obter o ID gerado, e então cadastrar sua CNH ou seu registro de Profissional de Saúde).
+
+B. Mapeamento de Veículos:
+* Frontend: Tenta enviar `motorista_id` diretamente no veículo e espera o `motorista_nome`.
+* Backend: O modelo `Veiculo` não possui campo de motorista vinculado a ele. O vínculo
+  ocorre exclusivamente na formação de equipes.
+* Backend: Exige os campos obrigatórios `cnh_necessaria` (ex: "B", "D") e `disponibilidade`
+  (chave estrangeira para a tabela de Disponibilidade). O frontend não envia esses dados.
+* Mudança Necessária: Ajustar o formulário de cadastro de veículos no frontend para incluir
+  o campo `cnh_necessaria` (seja por um campo manual ou deduzido a partir da categoria),
+  enviar o ID de disponibilidade correto e remover o campo de motorista do payload do veículo.
+
+C. Mapeamento de Equipes Médicas:
+* Frontend: Cria equipes informando nome, data, turno, observação e lista de membros.
+* Backend: O modelo `Equipe` possui campos muito específicos e exige obrigatoriamente:
+  - `nome_equipe`
+  - `veiculo` (Chave estrangeira obrigatória para um veículo)
+  - `condutor` (Chave estrangeira obrigatória para um funcionário apto a dirigir)
+  - `profissionais` (Relacionamento ManyToMany contendo os profissionais de saúde)
+  - `disponibilidade` (Chave estrangeira para Disponibilidade)
+  *Nota*: O modelo do backend não possui campos para `data`, `turno` ou `obs`.
+* Mudança Necessária: Adicionar no modal de criação de equipe no frontend a opção de
+  selecionar uma Viatura/Veículo. O frontend deve validar se um dos membros selecionados 
+  está marcado como condutor (possui CNH válida e correspondente ao veículo) e preencher 
+  as chaves estrangeiras corretamente ao enviar o POST/PUT para `/api/equipes/`.
+
+D. Mapeamento de Ocorrências:
+* Frontend: Está 100% simulado no mock do navegador usando strings para paciente, 
+  prioridade, status, veículo e equipe.
+* Backend: Exige relacionamentos reais por ID (chaves estrangeiras):
+  - `prioridade`: Deve enviar o ID correspondente da tabela Prioridade (ex: Alta, Crítica).
+  - `status`: Deve enviar o ID correspondente da tabela Status (ex: Ativa, Finalizada).
+  - `paciente`: Deve enviar o ID correspondente de um cadastro na tabela Paciente.
+  - `equipe`, `condutor`, `veiculo`: Devem enviar os respectivos IDs de chaves estrangeiras.
+* Mudança Necessária: Adaptar o fluxo de ocorrências no frontend para carregar os dados
+  dinamicamente e converter as seleções em IDs ao criar ou editar uma ocorrência.
+
+E. Mapeamento de Manutenções:
+* Frontend: Envia `veiculo_id` (deve ser `veiculo`), `status` (que não existe no backend),
+  e não captura `descricao`, `custo` ou `oficina` no formulário.
+* Backend: Exige `veiculo` (ID), `data`, `descricao`, `custo` e `oficina`.
+* Mudança Necessária: Atualizar os inputs e o payload no frontend para enviar os campos
+  esperados pelo backend.
+
+F. Mapeamento de Abastecimentos:
+* Frontend: Envia `veiculo_id` (deve ser `veiculo`), `litros` e `valor` (devem ser
+  `quantidade_litros` e `custo_total` no backend) e `posto` (não existe no backend).
+* Backend: Exige `veiculo` (ID), `data`, `quantidade_litros`, `custo_total` e `tipo_combustivel`.
+* Mudança Necessária: Mapear os campos no payload de envio no frontend para os nomes
+  exatos do backend.
+
+------------------------------------------------------------------------
+4. CRONOGRAMA PROPOSTO DE IMPLEMENTAÇÃO (MUDANÇAS NO FRONTEND)
+------------------------------------------------------------------------
+Para realizar a integração conforme solicitado (alterando apenas o Frontend),
+propõe-se as seguintes fases de desenvolvimento:
+
+Fase 1: Ajuste de Infraestrutura Comum e Autenticação
+- Ajustar `main.js` para garantir o uso correto de trailing slashes (/) em todas as URLs.
+- Adicionar no frontend um carregador global das tabelas de suporte do backend: 
+  Cargos, Disponibilidades, Prioridades e Status, mantendo-os em cache para os formulários.
+
+Fase 2: Gestão de Funcionários
+- Ajustar `funcionarios.js` para buscar dados de `/funcionarios/`, `/cnhs/` e 
+  `/profissionais-saude/` e mesclá-los localmente.
+- Ajustar os fluxos de salvar/editar para lidar com as chamadas sequenciais para o backend.
+
+Fase 3: Gestão de Veículos
+- Ajustar `veiculos.js` removendo motorista_id do payload do veículo.
+- Passar a buscar as disponibilidades reais da API.
+- Ajustar o formulário de cadastro para capturar `cnh_necessaria` e salvá-lo no backend.
+
+Fase 4: Equipes Médicas
+- Adicionar o dropdown de seleção de Veículo no formulário de equipe no HTML.
+- Modificar `equipe_medica.js` para enviar o condutor e os profissionais para a API de equipes.
+
+Fase 5: Ocorrências, Manutenções e Abastecimentos
+- Implementar as requisições AJAX reais de Ocorrências no backend com mapeamento de IDs.
+- Corrigir os payloads e formulários de Manutenções e Abastecimentos para bater com o backend.
